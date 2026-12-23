@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emitter Follower + AI Circuit Design</title>
+<meta name="claude:search" content="Interactive Thai lab page about the BJT emitter follower (common collector). Adjust component values to see gain, input and output impedance and waveforms, auto-design a circuit from requirements, and compare with lab results.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f3;--card:#fff;--ink:#14232b;--mute:#53666f;--line:#cbd6da;--acc:#0b6e7f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1a20;--card:#14262e;--ink:#e6eff2;--mute:#9bb0b9;--line:#2b434d;--acc:#4fc8da;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1a20;--card:#14262e;--ink:#e6eff2;--mute:#9bb0b9;--line:#2b434d;--acc:#4fc8da;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 'IBM Plex Sans Thai',sans-serif}
+main{max-width:1200px;margin:auto;padding:24px 16px}h1{margin:0;font-size:2rem;line-height:1.25}h2{font-size:1.2rem;margin:0 0 10px}
+p{margin:6px 0}section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin-top:18px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;font-size:.85rem;color:var(--mute)}
+input{width:100%;font:inherit;padding:6px 8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+button{font:inherit;font-weight:700;margin:12px 8px 0 0;padding:8px 16px;border:0;border-radius:4px;background:var(--acc);color:var(--card);cursor:pointer}
+canvas{width:100%;height:240px;background:#0f2a33;border-radius:6px;margin-top:12px}
+.out b{display:block;font-size:1.35rem;color:var(--acc)}.out{margin-top:12px}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:320px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:right}td:first-child,th:first-child{text-align:left}
+small{display:block}input.bad{border:2px solid #d9363e}input::-webkit-inner-spin-button{-webkit-appearance:none}input[type=number]{-moz-appearance:textfield}
+#ai{white-space:pre-wrap}svg{max-width:100%;height:auto;color:var(--ink)}
+main{max-width:1200px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
+.two>div:first-child .g{grid-template-columns:1fr 1fr}.two>div:last-child>:first-child{margin-top:0}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.two .g{grid-template-columns:repeat(2,minmax(0,1fr))}.two .right .g{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.right svg{display:block;margin:auto}.right canvas{height:170px}
+@media(min-width:760px){.two{grid-template-columns:300px minmax(0,1fr)}.right{position:sticky;top:8px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Emitter Follower + AI Circuit Design</h1>
+<p>วงจร 4.4: CE ทำหน้าที่ขยายแรงดัน แล้วให้ emitter follower ขับโหลดแทน อัตราขยายจึงแทบไม่ตกเมื่อโหลดหนักขึ้น</p>
+
+<section>
+<h2>วงจร CE + Emitter follower</h2>
+
+<p>v<sub>in</sub> = v<sub>s</sub>/221 ส่วน Q2 ต่อจากขา C ของ Q1 โดยตรง</p>
+<p>A<sub>V1</sub> = (R<sub>C</sub>∥z<sub>in2</sub>)/r′<sub>e1</sub>  z<sub>in2</sub> = β(r′<sub>e2</sub>+R<sub>E2</sub>∥R<sub>L</sub>)  A<sub>V2</sub> = (R<sub>E2</sub>∥R<sub>L</sub>)/(r′<sub>e2</sub>+R<sub>E2</sub>∥R<sub>L</sub>)  A<sub>V</sub> = A<sub>V1</sub>·A<sub>V2</sub></p>
+</section>
+
+<section>
+<h2>ค่าจำลองแต่ละข้อ (4.1–4.3)</h2>
+<p>วงจรตามใบแล็บ ปรับ vs และ β ได้ ค่าของข้อ 4.4 ดูที่ตัวจำลองและตารางด้านล่าง</p>
+<div class="two"><div class="g"><label>vs (mVpp)<input id="sv" type="number" value="1040"></label><label>β<input id="sb" type="number" value="323.5"></label></div>
+<div class="sc"><table><tbody id="lt"></tbody></table></div></div>
+</section>
+
+<section>
+<h2>จำลองวงจร 4.4</h2>
+<div class="two">
+<div><div class="g" id="f"></div><div id="btn"></div></div>
+<div class="right"><svg viewBox="0 0 520 260" width="520" fill="none" stroke="currentColor" stroke-width="1.6" role="img" aria-label="วงจร CE ต่อกับ emitter follower">
+<path d="M180 20H350V100M260 20V40M180 20V40M180 80V160M180 200V235M30 130H50M90 130H150M160 130H230M120 130V160M120 200V235M230 110V150M230 120L260 100V80M260 100H320M230 140L260 160V180M260 170H300V200M300 208V235M260 220V235M320 80V120M320 110L350 90M320 90M320 100L350 120V180M350 220V235M350 145H385M395 145H440V180M440 220V235M30 130V165M30 195V235M30 235H440M150 118V142M160 118V142M385 133V157M395 133V157M288 200H312M288 208H312"/>
+<path d="M50 122h40v16H50zM110 160h20v40h-20zM170 40h20v40h-20zM170 160h20v40h-20zM250 40h20v40h-20zM250 180h20v40h-20zM340 180h20v40h-20zM430 180h20v40h-20z"/><circle cx="30" cy="180" r="15"/>
+<g fill="currentColor" stroke="none" font-size="12"><text x="356" y="24" data-l="VCC">+6 V</text><text x="55" y="116">22k</text><text x="84" y="184">100</text><text x="194" y="64" data-l="R1">R1 47k</text><text x="194" y="184" data-l="R2">R2 22k</text><text x="274" y="64" data-l="RC">RC 2.2k</text><text x="216" y="214" data-l="RE1">RE1 1k</text><text x="304" y="228">CE</text><text x="360" y="204" data-l="RE2">RE2 1k</text><text x="454" y="204" data-l="RL">RL</text><text x="232" y="104">Q1</text><text x="358" y="96">Q2</text><text x="142" y="112">C1</text><text x="380" y="126">Co</text><text x="4" y="164">vs</text><text x="404" y="138">vout</text></g>
+</svg>
+<div class="g out" id="o"></div>
+<canvas id="c" width="900" height="240"></canvas>
+<p>ฟ้า = vout มี follower, ชมพู = ไม่มี follower <span id="w"></span></p></div>
+</div>
+</section>
+
+<section>
+<h2>AI Circuit Design</h2>
+<p>ใส่สเปกของวงจรสองภาค ระบบจะค้นค่า E12 ที่ผ่านเงื่อนไขและกินกระแสน้อยที่สุด</p>
+<div class="two"><div><div class="g">
+<label>VCC (V)<input id="dv" type="number" value="6"></label>
+<label>โหลด RL (Ω)<input id="dl" type="number" value="1000"></label>
+<label>Av ขั้นต่ำ<input id="dz" type="number" value="90"></label>
+<label>vout (Vpp)<input id="dp" type="number" value="0.5" step="0.1"></label>
+</div>
+<button id="go">ออกแบบวงจร</button><button id="ask" hidden>ให้ Claude ตรวจและอธิบาย</button>
+</div><div><p id="dr" aria-live="polite"></p><p id="ai" aria-live="polite"></p>
+</div></div>
+</section>
+
+<section>
+<h2>ผลการทดลอง 4.4 เทียบทฤษฎี</h2>
+<div class="sc"><table><thead><tr><th>RL</th><th>Av มี follower ทฤษฎี</th><th>วัดได้</th><th>Av ไม่มี follower ทฤษฎี</th><th>วัดได้</th><th>P (µW)</th></tr></thead><tbody id="t"></tbody></table></div>
+<p>เมื่อมี follower อัตราขยายที่วัดได้อยู่ระหว่าง 85 ถึง 96.9 แม้โหลดเปลี่ยน 100 เท่า ถ้าไม่มีจะตกเหลือ 5.73 ที่ 100 Ω</p>
+<p>ที่ RL = 10 Ω กระแสไบแอสของ Q2 ไม่พอ สัญญาณซีกลบจึงถูกตัด ลองกดปุ่ม 10 Ω ในตัวจำลองเพื่อดู</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),par=(a,b)=>a*b/(a+b),B=323.5;
+const def={VCC:6,R1:47000,R2:22000,RC:2200,RE1:1000,RE2:1000,RL:1000,'vs (Vpp)':1.04};
+for(const k in def)$('f').insertAdjacentHTML('beforeend',`<label>${k}<input type="number" min="0" step="any" data-k="${k}" value="${def[k]}"></label>`);
+const inp=[...document.querySelectorAll('[data-k]')],get=k=>inp.find(i=>i.dataset.k===k);
+function calc(p){const i1=(p.VCC*p.R2/(p.R1+p.R2)-.7)/p.RE1;if(!(i1>0))return null;
+const vc=p.VCC-i1*p.RC,i2=(vc-.7)/(p.RE2+p.RC/B);if(!(i2>0))return null;
+const r1=.026/i1,r2=.026/i2,re=par(p.RE2,p.RL),rc=par(p.RC,B*(r2+re));
+const vce1=vc-i2/B*p.RC-i1*p.RE1;if(vce1<=.2)return null;
+return{i1,i2,re,av:rc/r1*re/(r2+re),alone:par(p.RC,p.RL)/r1,vce1,vce2:p.VCC-i2*p.RE2}}
+function labels(){for(const t of document.querySelectorAll('[data-l]')){const k=t.getAttribute('data-l'),v=+get(k).value;
+t.textContent=k==='VCC'?'+'+v+' V':k+' '+(v>=1e6?v/1e6+'M':v>=1000?+(v/1000).toFixed(2)+'k':v)}}
+function sim(){labels();const p={};inp.forEach(i=>p[i.dataset.k]=+i.value);const c=calc(p),x=$('c').getContext('2d');x.clearRect(0,0,900,240);
+if(!ok(inp)){$('o').textContent='มีช่องที่ว่างหรือเกินช่วง (กรอบสีแดง)';$('w').textContent='';return}
+if(!c||!(p.RL>0)){$('o').textContent='วงจรไม่ทำงานในย่านขยาย ลองตรวจค่า R1, R2, RC, RE1, RE2, RL';$('w').textContent='';return}
+const vin=p['vs (Vpp)']/221;
+$('o').innerHTML=[['IE1',(c.i1*1000).toFixed(2)+' mA'],['IE2',(c.i2*1000).toFixed(2)+' mA'],['Av มี follower',c.av.toFixed(1)],['Av ไม่มี',c.alone.toFixed(1)],['vout',(vin*c.av*1000).toFixed(0)+' mVpp']].map(a=>`<div>${a[0]}<b>${a[1]}</b></div>`).join('');
+const a=vin/2*c.av,a0=vin/2*c.alone,dn=c.i2*c.re,up=Math.max(c.vce2-.2,0),s=105/Math.max(a,a0,.001);
+x.strokeStyle='#2c4c57';x.lineWidth=1;for(let i=0;i<=900;i+=90){x.beginPath();x.moveTo(i,0);x.lineTo(i,240);x.stroke()}
+for(const [col,f] of [['#ff7ac8',t=>-a0*Math.sin(t)],['#3fd0e0',t=>Math.max(-dn,Math.min(up,-a*Math.sin(t)))]]){x.strokeStyle=col;x.lineWidth=3;x.beginPath();for(let i=0;i<=900;i+=3)x.lineTo(i,120-s*f(i/900*6*Math.PI));x.stroke()}
+$('w').textContent=a>dn||a>up?' · สัญญาณที่มี follower ถูกตัดยอด (clipping)':''}
+inp.forEach(i=>i.oninput=sim);
+for(const L of[10,100,1000,10000]){const b=document.createElement('button');b.textContent='RL '+(L<1000?L+' Ω':L/1000+' kΩ');b.onclick=()=>{get('RL').value=L;sim()};$('btn').append(b)}
+const rs=document.createElement('button');rs.textContent='คืนค่าตามใบแล็บ';rs.onclick=()=>{inp.forEach(i=>i.value=def[i.dataset.k]);sim()};$('btn').append(rs);
+const E=[];for(let d=10;d<=1e4;d*=10)for(const m of[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2])E.push(m*d);
+const R=(a,b)=>E.filter(v=>v>=a&&v<=b);
+let last='',ai=null;
+$('go').onclick=()=>{const V=+$('dv').value,L=+$('dl').value,G=+$('dz').value,P=+$('dp').value;let best=null;$('ai').textContent='';
+if(!ok(['dv','dl','dz','dp'].map($))){last='';$('ask').hidden=true;$('dr').textContent='ค่าสเปกว่างหรือเกินช่วง (กรอบสีแดง)';return}
+if(V>0&&L>0&&P>0)for(const R1 of R(1e4,1e5))for(const R2 of R(4700,47000))for(const RC of R(470,1e4))for(const RE1 of R(220,4700))for(const RE2 of R(100,4700)){
+const p={VCC:V,R1,R2,RC,RE1,RE2,RL:L},c=calc(p);if(!c)continue;const id=V/(R1+R2);
+if(c.av<G||c.i1*RE1<.1*V||id<10*c.i1/B||c.i2>.05||c.i2*c.re<.6*P||c.vce2-.2<.6*P||c.vce1-.2<.6*P||c.i1*RC<.6*P)continue;
+const score=c.i1+c.i2+id;if(!best||score<best.score)best={...p,...c,score}}
+if(!best){last='';$('ask').hidden=true;$('dr').textContent='ไม่พบวงจรที่ผ่านทุกเงื่อนไข ลองลด Av หรือ vout หรือเพิ่ม VCC';return}
+last=`VCC ${V} V, R1 ${best.R1/1000} kΩ, R2 ${best.R2/1000} kΩ, RC ${best.RC} Ω, RE1 ${best.RE1} Ω (มี CE), RE2 ${best.RE2} Ω, RL ${L} Ω | IE1 ${(best.i1*1000).toFixed(2)} mA, IE2 ${(best.i2*1000).toFixed(2)} mA, Av ${best.av.toFixed(1)}`;
+$('dr').textContent=last;['VCC','R1','R2','RC','RE1','RE2','RL'].forEach(k=>get(k).value=best[k]);get('vs (Vpp)').value=Math.min(5,Math.max(.01,P/best.av*221)).toFixed(2);sim();$('ask').hidden=!ai};
+if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{ai=s;if(s&&last)$('ask').hidden=false});
+$('ask').onclick=async()=>{$('ask').disabled=true;$('ai').textContent='กำลังตรวจ...';
+try{await ai(`ตรวจวงจรสองภาค CE ต่อตรงกับ emitter follower (2SC1815, β=${B}) เป็นภาษาไทย ไม่เกิน 150 คำ ข้อความธรรมดาไม่ใช้ markdown บอกจุดดี ข้อควรระวัง และพิกัดอุปกรณ์: ${last}`,{onText:({text})=>$('ai').textContent=text})}
+catch(e){$('ai').textContent='เรียก Claude ไม่สำเร็จ ลองใหม่อีกครั้งภายหลัง'}$('ask').disabled=false};
+$('t').innerHTML=[[100,85,5.732,200],[1000,96.05,33.97,25.54],[10000,96.9,84.926,2.6]].map(r=>{const c=calc({...def,RL:r[0]});return`<tr><td>${r[0]} Ω</td><td>${c.av.toFixed(1)}</td><td>${r[1]}</td><td>${c.alone.toFixed(1)}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`}).join('');
+const LIM={VCC:[3,24],R1:[1000,1000000],R2:[1000,1000000],RC:[100,100000],RE1:[100,100000],RE2:[100,100000],RL:[10,1000000],'vs (Vpp)':[0.01,5],sv:[10,5000],sb:[70,700],dv:[3,24],dl:[10,1000000],dz:[10,200],dp:[0.05,5]};
+const key=e=>e.dataset.k||e.id;
+for(const e of [...inp,...['sv','sb','dv','dl','dz','dp'].map($)]){const[a,b]=LIM[key(e)];e.min=a;e.max=b;e.step='any';e.inputMode='decimal';
+if(e.insertAdjacentHTML)e.insertAdjacentHTML('afterend',`<small>ต่ำสุด ${a} สูงสุด ${b}</small>`)}
+function ok(list){let good=true;for(const e of list){const[a,b]=LIM[key(e)],bad=String(e.value)===''||!(+e.value>=a&&+e.value<=b);if(e.classList)e.classList.toggle('bad',bad);if(bad)good=false}return good}
+function lab(){const v=+$('sv').value,b=+$('sb').value,th=par(10000,22000),ie=(6*22/32-.7)/1000,r=.026/ie,L=par(1000,1000);
+if(!ok([$('sv'),$('sb')])){$('lt').textContent='ค่า vs หรือ β ว่างหรือเกินช่วง';return}
+const av=L/(r+L),zin=par(th,b*(r+L)),rows=[['4.1 Av',av.toFixed(3)],['4.1 vout (mVpp)',(v*av).toFixed(0)],['4.2 zin (kΩ)',(zin/1000).toFixed(2)],['4.2 vin0/2 (mVpp)',(v/2).toFixed(0)]];
+for(const g of[50,2250]){const zi=par(th,b*(r+1000)),v0=v*zi/(zi+g)*1000/(r+1000),zo=par(1000,r+par(g,th)/b),n='4.3 (RG '+g+' Ω) ';
+rows.push([n+'vout0 (mVpp)',v0.toFixed(0)],[n+'0.95 vout0 (mVpp)',(.95*v0).toFixed(0)],[n+'zout (Ω)',zo.toFixed(2)],[n+'R = 19·zout (Ω)',(19*zo).toFixed(0)])}
+$('lt').innerHTML=rows.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td></tr>`).join('')}
+$('sv').oninput=$('sb').oninput=lab;lab();
+sim();
+</script>
+</body>
+</html>
